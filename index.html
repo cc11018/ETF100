@@ -72,7 +72,6 @@
     }
     .header-badge .badge-text { font-size: 0.75rem; font-weight: 600; color: #f8fafc; white-space: nowrap; }
 
-    /* 5 等分底部導覽列（支援手機版自動換行） */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -145,7 +144,6 @@
       cursor: pointer;
     }
 
-    /* 第 1 頁：程式介紹 */
     .intro-grid { display: flex; flex-direction: column; gap: 16px; }
     .intro-text p { font-size: 0.92rem; color: #334155; }
     .intro-text h3 { margin: 14px 0 6px; color: var(--primary); font-size: 1rem; }
@@ -155,52 +153,20 @@
     .intro-img img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
     .caption { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
-    /* 第 2、3 頁：強勢股 / 弱勢股單欄垂直排版 */
-    .sw-single-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-    .kline-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 8px 4px;
-      background: #fff;
-    }
-    .kline-card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #0f172a;
-      padding: 0 6px 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .kline-card-title span.sub {
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
+    .sw-single-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .kline-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px 4px; background: #fff; }
+    .kline-card-title { font-size: 0.95rem; font-weight: 700; color: #0f172a; padding: 0 6px 4px; display: flex; justify-content: space-between; align-items: center; }
+    .kline-card-title span.sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
 
-    /* 共用標題橫幅 */
     .section-banner {
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .section-banner.long { background: var(--long-bg); color: #7f1d1d; border: 1px solid var(--long-border); }
     .section-banner.short { background: var(--short-bg); color: #14532d; border: 1px solid var(--short-border); }
     .swipe-hint { font-size: 0.76rem; color: var(--primary); margin-bottom: 8px; font-weight: 600; }
 
-    /* 共用資料表格樣式 */
     .table-wrap { width: 100%; max-height: 46vh; overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
-    .table-wrap.full-height { max-height: 68vh; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; white-space: nowrap; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; text-align: center; background-color: #ffffff; }
     th { background: #f8fafc; font-weight: 700; color: #334155; position: sticky; top: 0; z-index: 2; }
@@ -208,7 +174,6 @@
     th:first-child { z-index: 4; background: #f1f5f9; }
     .loading { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.9rem; }
 
-    /* 第 5 頁：多空訊號圖例 */
     .gallery-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .gallery-filter button {
       padding: 10px; border-radius: 8px; font-size: 0.92rem; font-weight: 700;
@@ -226,7 +191,6 @@
     .gallery-item.long .desc { background: var(--long-bg); color: #7f1d1d; }
     .gallery-item.short .desc { background: var(--short-bg); color: #14532d; }
 
-    /* 燈箱預覽 */
     .lightbox {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92);
       z-index: 9999; justify-content: center; align-items: center; flex-direction: column; padding: 16px;
@@ -253,12 +217,12 @@
     <div class="brand">📊 ETF人氣股評分系統</div>
     <div class="header-badge" id="header-badge" onclick="openHeaderBadge()">
       <img id="header-badge-img" alt="右側標章圖片">
-      <span class="badge-text" id="header-badge-text"></span>
+      <span class="badge-text" id="header-badge-text">掃碼加入會員</span>
     </div>
   </header>
 
   <main>
-    <!-- 第 1 頁：程式介紹（不動） -->
+    <!-- 第 1 頁：程式介紹 -->
     <section id="page-intro" class="page active">
       <div class="card">
         <div class="intro-grid">
@@ -293,11 +257,10 @@
         <div class="toolbar">
           <div>
             <h2>近五日技術強勢股</h2>
-            <div class="meta-info"></div>
+            <div class="meta-info">上方：week!Q1:T6 強勢股表格｜下方：R2:R6 / S2:S6 近 20 日 K 棒</div>
           </div>
           <button type="button" class="btn-refresh" onclick="loadWeekStrongWeak()">🔄 重整強弱勢股</button>
         </div>
-
         <div class="sw-single-col">
           <div class="section-banner long">
             <span>▲ 強勢股</span>
@@ -317,11 +280,10 @@
         <div class="toolbar">
           <div>
             <h2>近五日技術弱勢股</h2>
-            <div class="meta-info"></div>
+            <div class="meta-info">上方：week!Q13:T18 弱勢股表格｜下方：R14:R18 / S14:S18 近 20 日 K 棒</div>
           </div>
           <button type="button" class="btn-refresh" onclick="loadWeekStrongWeak()">🔄 重整強弱勢股</button>
         </div>
-
         <div class="sw-single-col">
           <div class="section-banner short">
             <span>▼ 弱勢股</span>
@@ -335,7 +297,7 @@
       </div>
     </section>
 
-    <!-- 第 4 頁：多空訊號回顧 (Sheet7) -->
+    <!-- 第 4 頁：多空訊號回顧 -->
     <section id="page-sheet7" class="page">
       <div class="card">
         <div class="toolbar">
@@ -345,13 +307,11 @@
           </div>
         </div>
         <div class="swipe-hint">👉 表格可左右滑動檢視完整欄位</div>
-
         <div class="section-banner long">
           <span>▲ 作多訊號</span>
           <span id="s7-long-count">0 筆</span>
         </div>
         <div id="container-s7-long" class="loading" style="margin-bottom: 18px;">正在讀取作多訊號...</div>
-
         <div class="section-banner short">
           <span>▼ 作空訊號</span>
           <span id="s7-short-count">0 筆</span>
@@ -371,7 +331,7 @@
         </div>
         <div class="gallery-filter">
           <button type="button" id="btn-show-long" class="active-long" onclick="switchGalleryTab('long')">▲ 作多訊號範例 (<span id="count-long">2</span>)</button>
-          <button type="button" id="btn-show-short" onclick="switchGalleryTab('short')">▼ 作空訊號範例 (<span id="count-short">5</span>)</button>
+          <button type="button" id="btn-show-short" class="active-short" onclick="switchGalleryTab('short')">▼ 作空訊號範例 (<span id="count-short">5</span>)</button>
         </div>
         <div class="gallery-col" id="long-col"></div>
         <div class="gallery-col" id="short-col" style="display:none;"></div>
@@ -410,6 +370,9 @@
   </div>
 
   <script>
+    // ★ 只要把下面這行引號裡的網址，換成你自己的 Apps Script 部署網址（結尾為 /exec）即可
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycby-3CZsOI3jH9STPHc3eZd4XU8HBpG5cZEqDXKb7oMBwJrZNAS3F_9A3X1XMNCpZaVBhA/exec";
+
     const BADGE_FILE_ID = "1DvpeEVvXrRLF8p3AdcuFNvUee7OoWstI";
     const INTRO_FILE_ID = "1wFkAjvUMuKfDg2150uEd3DzU8_xNjDgB";
     const BADGE_TEXT = "掃碼加入會員";
@@ -476,7 +439,6 @@
       if (btnEl) btnEl.classList.add('active');
       window.scrollTo(0, 0);
 
-      // 觸發圖表寬度重繪，避免從隱藏狀態切換過來時 K 線圖變窄
       if (targetId === 'page-week-strong' || targetId === 'page-week-weak') {
         setTimeout(function() {
           window.dispatchEvent(new Event('resize'));
@@ -575,12 +537,11 @@
       renderGalleryCards(GALLERY_DATA.shortList, shortCol, 'short');
     }
 
-    function buildTableHtml(headers, rows, backgrounds, emptyMsg, isFullHeight) {
+    function buildTableHtml(headers, rows, backgrounds, emptyMsg) {
       if (!headers || headers.length === 0 || !rows || rows.length === 0) {
         return '<div class="loading">' + escapeHtml(emptyMsg) + '</div>';
       }
-      var wrapClass = isFullHeight ? 'table-wrap full-height' : 'table-wrap';
-      var tblHtml = '<div class="' + wrapClass + '"><table><thead><tr>';
+      var tblHtml = '<div class="table-wrap"><table><thead><tr>';
       headers.forEach(function(h) { tblHtml += '<th>' + escapeHtml(h) + '</th>'; });
       tblHtml += '</tr></thead><tbody>';
 
@@ -598,7 +559,7 @@
       return tblHtml;
     }
 
-    function renderSingleBlockTable(sheetData, containerId, countId, emptyMsg, isFullHeight) {
+    function renderSingleBlockTable(sheetData, containerId, countId, emptyMsg) {
       var container = document.getElementById(containerId);
       var countEl = countId ? document.getElementById(countId) : null;
 
@@ -611,10 +572,9 @@
       if (countEl) {
         countEl.textContent = (sheetData.rows ? sheetData.rows.length : 0) + ' 筆';
       }
-      container.innerHTML = buildTableHtml(sheetData.headers, sheetData.rows, sheetData.backgrounds, emptyMsg, isFullHeight);
+      container.innerHTML = buildTableHtml(sheetData.headers, sheetData.rows, sheetData.backgrounds, emptyMsg);
     }
 
-    // 建立「代號 -> 股名」對應表（Q欄=0, R欄=1 代號, S欄=2 股名）
     function buildCodeNameMap(tableData) {
       var map = {};
       if (!tableData || !tableData.rows) return map;
@@ -648,9 +608,7 @@
         var rawCode = item.stockCode ? String(item.stockCode).trim() : '';
         var cleanCode = rawCode.replace(/\.(TW|TWO)$/i, '');
         var stockName = item.stockName || nameMap[rawCode] || nameMap[cleanCode] || '';
-        var displayName = stockName
-          ? (stockName + ' ' + rawCode)
-          : (rawCode || '未指定代號');
+        var displayName = stockName ? (stockName + ' ' + rawCode) : (rawCode || '未指定代號');
 
         var titleBar = document.createElement('div');
         titleBar.className = 'kline-card-title';
@@ -674,25 +632,15 @@
         container.appendChild(card);
 
         var options = {
-          series: [{
-            name: displayName.trim(),
-            data: item.candles
-          }],
-          chart: {
-            type: 'candlestick',
-            height: 250,
-            toolbar: { show: false }
-          },
+          series: [{ name: displayName.trim(), data: item.candles }],
+          chart: { type: 'candlestick', height: 250, toolbar: { show: false } },
           plotOptions: {
             candlestick: {
               colors: { upward: '#ef4444', downward: '#22c55e' },
               wick: { useFillColor: true }
             }
           },
-          xaxis: {
-            type: 'category',
-            labels: { rotate: -45, style: { fontSize: '10px' } }
-          },
+          xaxis: { type: 'category', labels: { rotate: -45, style: { fontSize: '10px' } } },
           yaxis: {
             tooltip: { enabled: true },
             labels: {
@@ -728,66 +676,55 @@
       });
       swChartInstances = [];
 
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        var msg = '<div class="loading" style="color:#d93025;">目前不在 Google Apps Script 網頁環境中，無法讀取 week 資料。</div>';
-        document.getElementById('container-sw-strong-table').innerHTML = msg;
-        document.getElementById('container-sw-weak-table').innerHTML = msg;
-        document.getElementById('container-sw-strong-charts').innerHTML = '';
-        document.getElementById('container-sw-weak-charts').innerHTML = '';
-        return;
-      }
-
       document.getElementById('container-sw-strong-table').innerHTML = '<div class="loading">正在讀取強勢股表格...</div>';
       document.getElementById('container-sw-weak-table').innerHTML = '<div class="loading">正在讀取弱勢股表格...</div>';
       document.getElementById('container-sw-strong-charts').innerHTML = '<div class="loading">正在抓取近 20 日 K 線...</div>';
       document.getElementById('container-sw-weak-charts').innerHTML = '<div class="loading">正在抓取近 20 日 K 線...</div>';
 
-      google.script.run
-        .withSuccessHandler(function(res) {
-          renderSingleBlockTable(res.strongTable, 'container-sw-strong-table', 'sw-strong-count', '目前無強勢股資料', false);
-          renderSingleBlockTable(res.weakTable, 'container-sw-weak-table', 'sw-weak-count', '目前無弱勢股資料', false);
-
-          // 從表格自動配對 R欄(代號) 與 S欄(股名)
+      fetch(GAS_API_URL + '?action=week')
+        .then(function(response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function(res) {
+          if (res.error) throw new Error(res.error);
+          renderSingleBlockTable(res.strongTable, 'container-sw-strong-table', 'sw-strong-count', '目前無強勢股資料');
+          renderSingleBlockTable(res.weakTable, 'container-sw-weak-table', 'sw-weak-count', '目前無弱勢股資料');
           var strongNameMap = buildCodeNameMap(res.strongTable);
           var weakNameMap = buildCodeNameMap(res.weakTable);
-
           renderKLineList(res.strongCharts, 'container-sw-strong-charts', strongNameMap);
           renderKLineList(res.weakCharts, 'container-sw-weak-charts', weakNameMap);
         })
-        .withFailureHandler(function(err) {
+        .catch(function(err) {
           var errMsg = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message) + '</div>';
           document.getElementById('container-sw-strong-table').innerHTML = errMsg;
           document.getElementById('container-sw-weak-table').innerHTML = errMsg;
           document.getElementById('container-sw-strong-charts').innerHTML = '';
           document.getElementById('container-sw-weak-charts').innerHTML = '';
-        })
-        .getWeekStrongWeakData();
+        });
     }
 
     function loadData() {
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        var errMsg = '<div class="loading" style="color:#d93025;">目前不在 Google Apps Script 網頁環境中，無法讀取試算表。</div>';
-        document.getElementById('container-s7-long').innerHTML = errMsg;
-        document.getElementById('container-s7-short').innerHTML = errMsg;
-        return;
-      }
-
-      google.script.run
-        .withSuccessHandler(function(res) {
+      fetch(GAS_API_URL + '?action=main')
+        .then(function(response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function(res) {
+          if (res.error) throw new Error(res.error);
           if (res.sheet2Date) {
             document.getElementById('sheet2-date-display').textContent = '資料日期：' + res.sheet2Date;
           } else {
             document.getElementById('sheet2-date-display').textContent = '資料日期：尚無資料';
           }
-          renderSingleBlockTable(res.sheet7Long, 'container-s7-long', 's7-long-count', '目前無作多訊號資料', false);
-          renderSingleBlockTable(res.sheet7Short, 'container-s7-short', 's7-short-count', '目前無作空訊號資料', false);
+          renderSingleBlockTable(res.sheet7Long, 'container-s7-long', 's7-long-count', '目前無作多訊號資料');
+          renderSingleBlockTable(res.sheet7Short, 'container-s7-short', 's7-short-count', '目前無作空訊號資料');
         })
-        .withFailureHandler(function(err) {
+        .catch(function(err) {
           var msg = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message) + '</div>';
           document.getElementById('container-s7-long').innerHTML = msg;
           document.getElementById('container-s7-short').innerHTML = msg;
-        })
-        .getWebAppData();
+        });
     }
 
     initStaticImages();
