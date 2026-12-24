@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-  <title>ETF成分股評分系統</title>
+  <title>ETF人氣股評分系統</title>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
   <style>
     :root {
@@ -376,13 +376,13 @@
       </div>
     </section>
 
-    <!-- 第 5 頁：買賣訊號 K 線圖（新增） -->
+    <!-- 第 5 頁：買賣訊號 K 線圖(近20日) -->
     <section id="page-signal-kline" class="page">
       <div class="card">
         <div class="toolbar">
           <div>
             <h2>買賣訊號 K 線圖(近20日)</h2>
-            <div class="meta-info"></div>
+            <div class="meta-info">代號來源：Week!R14:R18｜名稱來源：Week!S14:S18｜訊號來源：Sheet1</div>
           </div>
           <button type="button" class="btn-refresh" onclick="loadSignalKLine()">🔄 重整訊號 K 線</button>
         </div>
@@ -452,10 +452,12 @@
   </div>
 
   <script>
+    // ★ 請將下面這串網址換成你 Google Apps Script 部署後的真實 /exec 網址
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycby-3CZsOI3jH9STPHc3eZd4XU8HBpG5cZEqDXKb7oMBwJrZNAS3F_9A3X1XMNCpZaVBhA/exec";
+
     const BADGE_FILE_ID = "1DvpeEVvXrRLF8p3AdcuFNvUee7OoWstI";
     const INTRO_FILE_ID = "1wFkAjvUMuKfDg2150uEd3DzU8_xNjDgB";
-    const BADGE_TEXT = "";
+    const BADGE_TEXT = "掃碼加入會員";
 
     const GALLERY_DATA = {
       longList: [
@@ -673,7 +675,7 @@
       return map;
     }
 
-    // 共用 K 線渲染（showSignals=true 時繪製買賣紅綠三角形）
+    // 共用 K 線渲染（showSignals=true 時繪製大一號紅綠三角形）
     function renderKLineList(chartList, containerId, nameMap, instanceBucket, showSignals) {
       var container = document.getElementById(containerId);
       container.innerHTML = '';
@@ -712,7 +714,7 @@
           return;
         }
 
-        // 整理買賣訊號標記（紅▲在 K 棒下方、綠▼在 K 棒上方）
+        // 整理買賣訊號標記（紅▲在 K 棒下方、綠▼在 K 棒上方，字體放大至 22px）
         var annotationPoints = [];
         if (showSignals && item.signals && item.signals.length > 0) {
           var candleMap = {};
@@ -760,7 +762,7 @@
                     padding: { left: 0, right: 0, top: 0, bottom: 0 }
                   },
                   text: '▼',
-                  offsetY: -5
+                  offsetY: -4
                 }
               });
             }
@@ -836,47 +838,48 @@
       });
     }
 
+    // 第 2、3 頁：強勢股 / 弱勢股（雙棲：GAS / GitHub Pages）
     function loadWeekStrongWeak() {
       swChartInstances.forEach(function(ch) {
         try { ch.destroy(); } catch (e) {}
       });
       swChartInstances = [];
 
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        var msg = '<div class="loading" style="color:#d93025;">目前不在 Google Apps Script 網頁環境中，無法讀取 week 資料。</div>';
-        document.getElementById('container-sw-strong-table').innerHTML = msg;
-        document.getElementById('container-sw-weak-table').innerHTML = msg;
-        document.getElementById('container-sw-strong-charts').innerHTML = '';
-        document.getElementById('container-sw-weak-charts').innerHTML = '';
-        return;
-      }
-
       document.getElementById('container-sw-strong-table').innerHTML = '<div class="loading">正在讀取強勢股表格...</div>';
       document.getElementById('container-sw-weak-table').innerHTML = '<div class="loading">正在讀取弱勢股表格...</div>';
       document.getElementById('container-sw-strong-charts').innerHTML = '<div class="loading">正在抓取近 20 日 K 線...</div>';
       document.getElementById('container-sw-weak-charts').innerHTML = '<div class="loading">正在抓取近 20 日 K 線...</div>';
 
-      google.script.run
-        .withSuccessHandler(function(res) {
-          renderSingleBlockTable(res.strongTable, 'container-sw-strong-table', 'sw-strong-count', '目前無強勢股資料', false);
-          renderSingleBlockTable(res.weakTable, 'container-sw-weak-table', 'sw-weak-count', '目前無弱勢股資料', false);
+      var onSuccess = function(res) {
+        renderSingleBlockTable(res.strongTable, 'container-sw-strong-table', 'sw-strong-count', '目前無強勢股資料', false);
+        renderSingleBlockTable(res.weakTable, 'container-sw-weak-table', 'sw-weak-count', '目前無弱勢股資料', false);
 
-          var strongNameMap = buildCodeNameMap(res.strongTable);
-          var weakNameMap = buildCodeNameMap(res.weakTable);
+        var strongNameMap = buildCodeNameMap(res.strongTable);
+        var weakNameMap = buildCodeNameMap(res.weakTable);
 
-          renderKLineList(res.strongCharts, 'container-sw-strong-charts', strongNameMap, swChartInstances, false);
-          renderKLineList(res.weakCharts, 'container-sw-weak-charts', weakNameMap, swChartInstances, false);
-        })
-        .withFailureHandler(function(err) {
-          var errMsg = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message) + '</div>';
-          document.getElementById('container-sw-strong-table').innerHTML = errMsg;
-          document.getElementById('container-sw-weak-table').innerHTML = errMsg;
-          document.getElementById('container-sw-strong-charts').innerHTML = '';
-          document.getElementById('container-sw-weak-charts').innerHTML = '';
-        })
-        .getWeekStrongWeakData();
+        renderKLineList(res.strongCharts, 'container-sw-strong-charts', strongNameMap, swChartInstances, false);
+        renderKLineList(res.weakCharts, 'container-sw-weak-charts', weakNameMap, swChartInstances, false);
+      };
+
+      var onError = function(err) {
+        var errMsg = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message || err) + '</div>';
+        document.getElementById('container-sw-strong-table').innerHTML = errMsg;
+        document.getElementById('container-sw-weak-table').innerHTML = errMsg;
+        document.getElementById('container-sw-strong-charts').innerHTML = '';
+        document.getElementById('container-sw-weak-charts').innerHTML = '';
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError).getWeekStrongWeakData();
+      } else {
+        fetch(GAS_API_URL + '?action=weekStrongWeak')
+          .then(function(r) { return r.json(); })
+          .then(onSuccess)
+          .catch(onError);
+      }
     }
 
+    // 第 5 頁：買賣訊號 K 線圖(近20日)（雙棲：GAS / GitHub Pages）
     function loadSignalKLine() {
       signalChartInstances.forEach(function(ch) {
         try { ch.destroy(); } catch (e) {}
@@ -884,50 +887,54 @@
       signalChartInstances = [];
 
       var container = document.getElementById('container-signal-kline-charts');
+      container.innerHTML = '<div class="loading">正在讀取 Week!R14:S18 與 Sheet1 買賣訊號...</div>';
 
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        container.innerHTML = '<div class="loading" style="color:#d93025;">目前不在 Google Apps Script 網頁環境中，無法讀取訊號 K 線資料。</div>';
-        return;
+      var onSuccess = function(res) {
+        var charts = (res && res.charts) ? res.charts : (Array.isArray(res) ? res : []);
+        var nameMap = (res && res.nameMap) ? res.nameMap : {};
+        renderKLineList(charts, 'container-signal-kline-charts', nameMap, signalChartInstances, true);
+      };
+
+      var onError = function(err) {
+        container.innerHTML = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message || err) + '</div>';
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError).getSignalKLineData();
+      } else {
+        fetch(GAS_API_URL + '?action=signalKLine')
+          .then(function(r) { return r.json(); })
+          .then(onSuccess)
+          .catch(onError);
       }
-
-      container.innerHTML = '<div class="loading">正在讀取 Week!R2:R6 與 Sheet1 買賣訊號...</div>';
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          var charts = (res && res.charts) ? res.charts : (Array.isArray(res) ? res : []);
-          var nameMap = (res && res.nameMap) ? res.nameMap : {};
-          renderKLineList(charts, 'container-signal-kline-charts', nameMap, signalChartInstances, true);
-        })
-        .withFailureHandler(function(err) {
-          container.innerHTML = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message) + '</div>';
-        })
-        .getSignalKLineData();
     }
 
+    // 第 4 頁：多空訊號回顧 (Sheet7)（雙棲：GAS / GitHub Pages）
     function loadData() {
-      if (typeof google === 'undefined' || !google.script || !google.script.run) {
-        var errMsg = '<div class="loading" style="color:#d93025;">目前不在 Google Apps Script 網頁環境中，無法讀取試算表。</div>';
-        document.getElementById('container-s7-long').innerHTML = errMsg;
-        document.getElementById('container-s7-short').innerHTML = errMsg;
-        return;
-      }
+      var onSuccess = function(res) {
+        if (res.sheet2Date) {
+          document.getElementById('sheet2-date-display').textContent = '資料日期：' + res.sheet2Date;
+        } else {
+          document.getElementById('sheet2-date-display').textContent = '資料日期：尚無資料';
+        }
+        renderSingleBlockTable(res.sheet7Long, 'container-s7-long', 's7-long-count', '目前無作多訊號資料', false);
+        renderSingleBlockTable(res.sheet7Short, 'container-s7-short', 's7-short-count', '目前無作空訊號資料', false);
+      };
 
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (res.sheet2Date) {
-            document.getElementById('sheet2-date-display').textContent = '資料日期：' + res.sheet2Date;
-          } else {
-            document.getElementById('sheet2-date-display').textContent = '資料日期：尚無資料';
-          }
-          renderSingleBlockTable(res.sheet7Long, 'container-s7-long', 's7-long-count', '目前無作多訊號資料', false);
-          renderSingleBlockTable(res.sheet7Short, 'container-s7-short', 's7-short-count', '目前無作空訊號資料', false);
-        })
-        .withFailureHandler(function(err) {
-          var msg = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message) + '</div>';
-          document.getElementById('container-s7-long').innerHTML = msg;
-          document.getElementById('container-s7-short').innerHTML = msg;
-        })
-        .getWebAppData();
+      var onError = function(err) {
+        var msg = '<div class="loading" style="color:#d93025;">讀取失敗：' + escapeHtml(err.message || err) + '</div>';
+        document.getElementById('container-s7-long').innerHTML = msg;
+        document.getElementById('container-s7-short').innerHTML = msg;
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError).getWebAppData();
+      } else {
+        fetch(GAS_API_URL + '?action=webAppData')
+          .then(function(r) { return r.json(); })
+          .then(onSuccess)
+          .catch(onError);
+      }
     }
 
     initStaticImages();
