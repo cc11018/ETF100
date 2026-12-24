@@ -1,782 +1,830 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>ETF人氣成分股多因子評分與訊號系統</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>ETF人氣股評分系統</title>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     :root {
       --primary: #1a73e8;
       --primary-dark: #1557b0;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --buy-bg: #f4cccc;
-      --sell-bg: #d9ead3;
-      --nav-height: 64px;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --long-bg: #f4cccc;
+      --long-border: #e09999;
+      --short-bg: #d9ead3;
+      --short-border: #a4c997;
+      --nav-height: 66px;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       width: 100%;
-      max-width: 100%;
+      min-height: 100dvh;
       overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      padding-bottom: calc(var(--nav-height) + 20px);
       line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 24px);
     }
 
-    /* 頂部標題列 */
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      background: #1e293b;
       color: #fff;
-      padding: 14px 16px;
+      padding: 10px 14px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      min-width: 0;
+      min-height: 56px;
     }
-
-    #header-badge {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: rgba(255, 255, 255, 0.15);
-      display: none;
+    .brand { font-size: 1rem; font-weight: 700; letter-spacing: 0.3px; line-height: 1.3; }
+    .header-badge {
       flex-shrink: 0;
-    }
-
-    header h1 {
-      font-size: 16px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-date {
-      font-size: 12px;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* 主內容區 */
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .tab-page {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-    .tab-page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 4px 10px 4px 6px;
+      cursor: pointer;
     }
-
-    .sub-date {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 500;
-      margin-bottom: 12px;
-    }
-
-    /* 載入狀態 */
-    .loading-box {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .spinner {
-      width: 28px;
+    .header-badge img {
       height: 28px;
-      border: 3px solid #e5e7eb;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      margin: 0 auto 10px;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* 表格樣式 */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 300px;
-    }
-
-    th, td {
-      padding: 9px 10px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f1f5f9;
-      font-weight: 700;
-      color: #334155;
-      position: sticky;
-      top: 0;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    /* 並排佈局 (Sheet7 做多 / 做空) */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    /* K線圖卡片網格 */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .chart-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 10px 4px;
-    }
-
-    .chart-card-header {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      padding-left: 4px;
-      color: #0f172a;
-    }
-
-    /* 系統介紹頁 */
-    .intro-img {
-      width: 100%;
-      max-height: 420px;
+      width: auto;
+      max-width: 80px;
       object-fit: contain;
-      border-radius: 10px;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      background: #fafafa;
-      display: none;
-    }
-
-    .intro-text {
-      font-size: 14px;
-      color: #374151;
-      line-height: 1.75;
-    }
-
-    .intro-text ul {
-      padding-left: 20px;
-      margin: 8px 0;
-    }
-
-    /* 訊號圖例網格 */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .gallery-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
+      border-radius: 4px;
       background: #fff;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .gallery-item:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-    }
-
-    .gallery-item img {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
       display: block;
-      background: #f3f4f6;
     }
+    .header-badge .badge-text { font-size: 0.75rem; font-weight: 600; color: #f8fafc; white-space: nowrap; }
 
-    .gallery-label {
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Lightbox 燈箱 */
-    #lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-    }
-    #lightbox.show {
-      display: flex;
-    }
-    #lightbox img {
-      max-width: 95%;
-      max-height: 88vh;
-      border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-    #lightbox-close {
-      position: absolute;
-      top: 16px;
-      right: 20px;
-      color: #fff;
-      font-size: 32px;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    /* 底部導覽列 */
+    /* 6 等分底部導覽列 */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: var(--nav-height);
+      z-index: 9990;
       background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 200;
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      border-top: 1px solid #cbd5e1;
+      box-shadow: 0 -3px 12px rgba(15, 23, 42, 0.12);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
+      touch-action: manipulation;
     }
-
-    .nav-btn {
-      flex: 1;
-      height: 100%;
+    nav.bottom-nav button {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
       border: none;
-      background: none;
       color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
+      font-size: 0.58rem;
+      line-height: 1.15;
+      font-weight: 700;
       cursor: pointer;
-      transition: color 0.15s ease;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      padding: 2px;
+      text-align: center;
     }
-
-    .nav-btn .icon {
-      font-size: 18px;
-      line-height: 1;
-    }
-
-    .nav-btn.active {
+    nav.bottom-nav button .nav-icon { font-size: 1.1rem; line-height: 1; pointer-events: none; }
+    nav.bottom-nav button span { pointer-events: none; }
+    nav.bottom-nav button.active {
       color: var(--primary);
+      background-color: #eff6ff;
+      border-top: 3px solid var(--primary);
     }
 
-    .error-msg {
-      color: #b91c1c;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      padding: 12px;
+    main { max-width: 1180px; margin: 12px auto; padding: 0 12px; width: 100%; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+      width: 100%;
+    }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    h2 { font-size: 1.15rem; color: #0f172a; line-height: 1.3; }
+    .meta-info { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .btn-refresh {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    /* 手機版專屬放大調整 */
-    @media (max-width: 768px) {
-      body {
-        font-size: 15px;
-      }
+    /* 第 1 頁：程式介紹 */
+    .intro-grid { display: flex; flex-direction: column; gap: 16px; }
+    .intro-text p { font-size: 0.92rem; color: #334155; }
+    .intro-text h3 { margin: 14px 0 6px; color: var(--primary); font-size: 1rem; }
+    .intro-text ul { padding-left: 18px; color: #334155; font-size: 0.9rem; }
+    .intro-text li { margin-bottom: 6px; }
+    .intro-img { cursor: pointer; }
+    .intro-img img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .caption { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
-      main {
-        padding: 10px;
-      }
+    /* 第 2、3、5 頁：強勢股 / 弱勢股 / 訊號K線圖單欄垂直排版 */
+    .sw-single-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .kline-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px 4px;
+      background: #fff;
+    }
+    .kline-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 0 6px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kline-card-title span.sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
 
-      .card {
-        padding: 12px;
-      }
+    /* 訊號圖例小標籤 */
+    .signal-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .signal-legend .buy-dot { color: #dc2626; }
+    .signal-legend .sell-dot { color: #16a34a; }
 
-      .card-title {
-        font-size: 18px;
-      }
+    /* 共用標題橫幅 */
+    .section-banner {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-banner.long { background: var(--long-bg); color: #7f1d1d; border: 1px solid var(--long-border); }
+    .section-banner.short { background: var(--short-bg); color: #14532d; border: 1px solid var(--short-border); }
+    .swipe-hint { font-size: 0.76rem; color: var(--primary); margin-bottom: 8px; font-weight: 600; }
 
-      table {
-        font-size: 14px;
-      }
+    /* 共用資料表格樣式 */
+    .table-wrap { width: 100%; max-height: 46vh; overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
+    .table-wrap.full-height { max-height: 68vh; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; white-space: nowrap; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid #f1f5f9; text-align: center; background-color: #ffffff; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; position: sticky; top: 0; z-index: 2; }
+    th:first-child, td:first-child { position: sticky; left: 0; z-index: 3; border-right: 2px solid #cbd5e1; font-weight: 700; }
+    th:first-child { z-index: 4; background: #f1f5f9; }
+    .loading { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.9rem; }
 
-      th, td {
-        padding: 10px 8px;
-      }
+    /* 第 6 頁：多空訊號圖例 */
+    .gallery-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .gallery-filter button {
+      padding: 10px; border-radius: 8px; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); background: #f8fafc; color: #475569;
+    }
+    .gallery-filter button.active-long { background: var(--long-bg); color: #7f1d1d; border-color: var(--long-border); }
+    .gallery-filter button.active-short { background: var(--short-bg); color: #14532d; border-color: var(--short-border); }
+    .gallery-col { display: flex; flex-direction: column; gap: 14px; }
+    .gallery-item { border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; }
+    .gallery-item.long { border: 1px solid var(--long-border); }
+    .gallery-item.short { border: 1px solid var(--short-border); }
+    .gallery-item img { width: 100%; height: auto; display: block; background: #f8fafc; min-height: 120px; }
+    .gallery-item .img-error { padding: 24px 12px; text-align: center; color: #b91c1c; font-size: 0.85rem; background: #fef2f2; }
+    .gallery-item .desc { padding: 10px 12px; font-size: 0.95rem; font-weight: 700; text-align: center; }
+    .gallery-item.long .desc { background: var(--long-bg); color: #7f1d1d; }
+    .gallery-item.short .desc { background: var(--short-bg); color: #14532d; }
 
-      .grid-2,
-      .charts-grid,
-      .gallery-grid {
-        grid-template-columns: 1fr !important;
-      }
+    /* 燈箱預覽 */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92);
+      z-index: 9999; justify-content: center; align-items: center; flex-direction: column; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 76vh; border-radius: 8px; background: #fff; }
+    .lightbox-caption { color: #f8fafc; margin-top: 12px; font-size: 1rem; font-weight: 600; text-align: center; }
+    .lightbox-hint { color: #94a3b8; font-size: 0.78rem; margin-top: 4px; }
+    .lightbox-close {
+      position: absolute; top: 14px; right: 18px; width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); color: #fff; font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
 
-      .nav-btn {
-        font-size: 12px;
-      }
-      .nav-btn .icon {
-        font-size: 20px;
-      }
+    @media (min-width: 768px) {
+      .intro-grid { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; }
+      nav.bottom-nav button { font-size: 0.7rem; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 頂部標題列 -->
   <header>
-    <div class="header-left">
-      <img id="header-badge" alt="Badge" />
-      <h1>ETF人氣成分股多因子評分系統</h1>
+    <div class="brand">📊 ETF人氣股評分系統</div>
+    <div class="header-badge" id="header-badge" onclick="openHeaderBadge()">
+      <img id="header-badge-img" alt="右側標章圖片">
+      <span class="badge-text" id="header-badge-text"></span>
     </div>
-    <div class="header-date" id="header-date">載入中...</div>
   </header>
 
   <main>
-    <!-- 第 1 頁：系統介紹 -->
-    <section id="page-intro" class="tab-page active">
+    <!-- 第 1 頁：程式介紹 -->
+    <section id="page-intro" class="page active">
       <div class="card">
-        <div class="card-title">📊 系統簡介與評分邏輯</div>
-        <div class="intro-text">
-          <p>本系統每日盤後自 <strong>臺灣證交所官方 API</strong> 抓取收盤價與成交量，針對 100 檔熱門 ETF 成分股進行 <strong>10 項技術因子評分（-10 ~ +10 分）</strong>，並自動偵測多空轉折訊號：</p>
-          <ul>
-            <li><strong>量價動能</strong>：今日量 &gt; 5 日均量、價漲、高於 5 日前收盤價</li>
-            <li><strong>趨勢指標</strong>：SAR 上彎、收盤價 &gt; SAR、布林中線上彎、站上 20MA、站上 5MA</li>
-            <li><strong>擺盪與動能</strong>：RSI(14) 較昨日轉強、MACD DIF 較昨日轉強</li>
-          </ul>
-          <p>透過 <strong>近 3 日與 5 日平均評分交叉</strong> 搭配均線濾網，標示「買進（粉紅底）」與「賣出（淺綠底）」訊號，供波段趨勢觀察參考。</p>
+        <div class="intro-grid">
+          <div class="intro-text">
+            <h2>ETF人氣股評分系統</h2>
+            <p style="margin-top:8px;">
+              本系統每日更新收盤價與成交量，自動計算多空技術指標，並結合均線與分數動能濾網產生進出場訊號。
+            </p>
+            <h3>核心評分維度</h3>
+            <ul>
+              <li><strong>價量動能：</strong>今日量 &gt; 5日均量、今日收盤價上漲、收盤高於 5 日前收盤價。</li>
+              <li><strong>趨勢均線：</strong>站上 5 日均線、站上 10 日均線、20 日布林中線上彎。</li>
+              <li><strong>轉折指標：</strong>拋物線 SAR 上彎且收盤高於 SAR、RSI(14) 轉強、MACD DIF 轉強。</li>
+            </ul>
+            <h3>自動化運作流程</h3>
+            <ul>
+              <li>每日 18:00 自動更新收盤價與成交量，重算評分與最新損益。</li>
+              <li>粉紅底標示多頭訊號與正損益；淺綠底標示空頭訊號與負損益。</li>
+            </ul>
+          </div>
+          <div class="intro-img" onclick="openLightbox(document.getElementById('intro-main-img').src, '台灣50ETF多空訊號示意圖')">
+            <img id="intro-main-img" alt="台灣50ETF多空訊號示意圖">
+            <div class="caption">▲ 台灣50ETF多空訊號示意圖</div>
+          </div>
         </div>
-        <img id="intro-image" class="intro-img" alt="系統介紹圖" />
       </div>
     </section>
 
-    <!-- 第 2 頁：強勢股 (近5日) -->
-    <section id="page-strong" class="tab-page">
+    <!-- 第 2 頁：近五日技術強勢股 -->
+    <section id="page-week-strong" class="page">
       <div class="card">
-        <div class="card-title">🔥 技術評分強勢股（近 5 日）</div>
-        <div id="strong-table-area">
-          <div class="loading-box"><div class="spinner"></div>載入強勢股資料中...</div>
+        <div class="toolbar">
+          <div>
+            <h2>近五日技術強勢股</h2>
+            <div class="meta-info"></div>
+          </div>
+          <button type="button" class="btn-refresh" onclick="loadWeekStrongWeak()">🔄 重整強弱勢股</button>
         </div>
-        <div id="strong-charts" class="charts-grid"></div>
+
+        <div class="sw-single-col">
+          <div class="section-banner long">
+            <span>▲ 強勢股</span>
+            <span id="sw-strong-count">0 筆</span>
+          </div>
+          <div id="container-sw-strong-table" class="loading">正在讀取強勢股表格...</div>
+          <div id="container-sw-strong-charts" class="sw-single-col">
+            <div class="loading">正在載入近 20 日 K 線圖...</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 第 3 頁：弱勢股 (近5日) -->
-    <section id="page-weak" class="tab-page">
+    <!-- 第 3 頁：近五日技術弱勢股 -->
+    <section id="page-week-weak" class="page">
       <div class="card">
-        <div class="card-title">❄️ 技術評分弱勢股（近 5 日）</div>
-        <div id="weak-table-area">
-          <div class="loading-box"><div class="spinner"></div>載入弱勢股資料中...</div>
+        <div class="toolbar">
+          <div>
+            <h2>近五日技術弱勢股</h2>
+            <div class="meta-info"></div>
+          </div>
+          <button type="button" class="btn-refresh" onclick="loadWeekStrongWeak()">🔄 重整強弱勢股</button>
         </div>
-        <div id="weak-charts" class="charts-grid"></div>
+
+        <div class="sw-single-col">
+          <div class="section-banner short">
+            <span>▼ 弱勢股</span>
+            <span id="sw-weak-count">0 筆</span>
+          </div>
+          <div id="container-sw-weak-table" class="loading">正在讀取弱勢股表格...</div>
+          <div id="container-sw-weak-charts" class="sw-single-col">
+            <div class="loading">正在載入近 20 日 K 線圖...</div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- 第 4 頁：多空訊號回顧 (Sheet7) -->
-    <section id="page-signals" class="tab-page">
+    <section id="page-sheet7" class="page">
       <div class="card">
-        <div class="card-title">🎯 多空訊號彙整</div>
-        <div class="sub-date" id="sheet2-date-label">資料日期：載入中...</div>
-        <div class="grid-2">
+        <div class="toolbar">
           <div>
-            <h3 style="font-size:15px; margin-bottom:8px; color:#b91c1c;">🔴 做多訊號</h3>
-            <div id="sheet7-long-area">
-              <div class="loading-box"><div class="spinner"></div>載入中...</div>
-            </div>
+            <h2>多空訊號回顧</h2>
+            <div class="meta-info" id="sheet2-date-display">資料日期：讀取中...</div>
           </div>
+        </div>
+        <div class="swipe-hint">👉 表格可左右滑動檢視完整欄位</div>
+
+        <div class="section-banner long">
+          <span>▲ 作多訊號</span>
+          <span id="s7-long-count">0 筆</span>
+        </div>
+        <div id="container-s7-long" class="loading" style="margin-bottom: 18px;">正在讀取作多訊號...</div>
+
+        <div class="section-banner short">
+          <span>▼ 作空訊號</span>
+          <span id="s7-short-count">0 筆</span>
+        </div>
+        <div id="container-s7-short" class="loading">正在讀取作空訊號...</div>
+      </div>
+    </section>
+
+    <!-- 第 5 頁：買賣訊號 K 線圖(近20日) -->
+    <section id="page-signal-kline" class="page">
+      <div class="card">
+        <div class="toolbar">
           <div>
-            <h3 style="font-size:15px; margin-bottom:8px; color:#15803d;">🟢 做空訊號</h3>
-            <div id="sheet7-short-area">
-              <div class="loading-box"><div class="spinner"></div>載入中...</div>
-            </div>
+            <h2>買賣訊號 K 線圖(近20日)</h2>
+            <div class="meta-info"></div>
           </div>
+          <button type="button" class="btn-refresh" onclick="loadSignalKLine()">🔄 重整訊號 K 線</button>
+        </div>
+
+        <div class="signal-legend">
+          <span class="buy-dot">▲ 紅色三角形：買進訊號</span>
+          <span class="sell-dot">▼ 綠色三角形：賣出訊號</span>
+        </div>
+
+        <div id="container-signal-kline-charts" class="sw-single-col">
+          <div class="loading">正在讀取訊號 K 線圖...</div>
         </div>
       </div>
     </section>
 
-    <!-- 第 5 頁：多空訊號圖例 (Google Drive 圖片) -->
-    <section id="page-gallery" class="tab-page">
+    <!-- 第 6 頁：多空訊號圖例 -->
+    <section id="page-gallery" class="page">
       <div class="card">
-        <div class="card-title">🖼️ 作多範例圖例</div>
-        <div id="gallery-long" class="gallery-grid">
-          <div class="loading-box"><div class="spinner"></div>載入圖片中...</div>
+        <div class="toolbar">
+          <div>
+            <h2>多空訊號圖例</h2>
+            <div class="meta-info" id="gallery-status">點擊任一張圖片可放大並雙指縮放檢視</div>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-title">🖼️ 作空範例圖例</div>
-        <div id="gallery-short" class="gallery-grid">
-          <div class="loading-box"><div class="spinner"></div>載入圖片中...</div>
+        <div class="gallery-filter">
+          <button type="button" id="btn-show-long" class="active-long" onclick="switchGalleryTab('long')">▲ 作多訊號範例 (<span id="count-long">2</span>)</button>
+          <button type="button" id="btn-show-short" onclick="switchGalleryTab('short')">▼ 作空訊號範例 (<span id="count-short">5</span>)</button>
         </div>
+        <div class="gallery-col" id="long-col"></div>
+        <div class="gallery-col" id="short-col" style="display:none;"></div>
       </div>
     </section>
   </main>
 
-  <!-- 底部導覽列 -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="page-intro">
-      <span class="icon">📘</span>
-      <span>簡介</span>
+  <nav class="bottom-nav" id="main-nav">
+    <button type="button" id="nav-btn-intro" class="tab-btn active" onclick="switchTab('page-intro', this)">
+      <span class="nav-icon">📘</span>
+      <span>程式介紹</span>
     </button>
-    <button class="nav-btn" data-target="page-strong">
-      <span class="icon">🔥</span>
-      <span>強勢</span>
+    <button type="button" id="nav-btn-strong" class="tab-btn" onclick="switchTab('page-week-strong', this)">
+      <span class="nav-icon">🔥</span>
+      <span>強勢股</span>
     </button>
-    <button class="nav-btn" data-target="page-weak">
-      <span class="icon">❄️</span>
-      <span>弱勢</span>
+    <button type="button" id="nav-btn-weak" class="tab-btn" onclick="switchTab('page-week-weak', this)">
+      <span class="nav-icon">❄️</span>
+      <span>弱勢股</span>
     </button>
-    <button class="nav-btn" data-target="page-signals">
-      <span class="icon">🎯</span>
-      <span>訊號</span>
+    <button type="button" id="nav-btn-s7" class="tab-btn" onclick="switchTab('page-sheet7', this)">
+      <span class="nav-icon">⚡</span>
+      <span>訊號回顧</span>
     </button>
-    <button class="nav-btn" data-target="page-gallery">
-      <span class="icon">🖼️</span>
-      <span>圖例</span>
+    <button type="button" id="nav-btn-signal-kline" class="tab-btn" onclick="switchTab('page-signal-kline', this)">
+      <span class="nav-icon">🕯️</span>
+      <span>訊號K線</span>
+    </button>
+    <button type="button" id="nav-btn-gallery" class="tab-btn" onclick="switchTab('page-gallery', this)">
+      <span class="nav-icon">📈</span>
+      <span>訊號圖例</span>
     </button>
   </nav>
 
-  <!-- 圖片放大燈箱 -->
-  <div id="lightbox">
-    <span id="lightbox-close">&times;</span>
-    <img id="lightbox-img" alt="Zoomed chart" />
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img id="lightbox-img" src="" alt="放大預覽" onclick="event.stopPropagation()">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+    <div class="lightbox-hint">點擊黑色背景或右上角 × 關閉（支援雙指縮放）</div>
   </div>
 
   <script>
-    // =========================================================================
-    // 請將下方網址換成你的 Google Apps Script 部署網址（結尾為 /exec）
-    // 部署時「誰可以存取」必須設為「所有人」
-    // =========================================================================
+    // ★ 請將下面這串網址換成你 Google Apps Script 部署後的真實 /exec 網址
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycby-3CZsOI3jH9STPHc3eZd4XU8HBpG5cZEqDXKb7oMBwJrZNAS3F_9A3X1XMNCpZaVBhA/exec";
 
-    const chartInstances = {};
+    const BADGE_FILE_ID = "1DvpeEVvXrRLF8p3AdcuFNvUee7OoWstI";
+    const INTRO_FILE_ID = "1wFkAjvUMuKfDg2150uEd3DzU8_xNjDgB";
+    const BADGE_TEXT = "";
 
-    // 頁籤切換邏輯
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const targetId = btn.getAttribute("data-target");
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(targetId).classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    const GALLERY_DATA = {
+      longList: [
+        { stock: "中華電", id: "12oV6m4dtK1WODls1CcWZJWLeiIB22k25" },
+        { stock: "貿聯KY", id: "1h6sbFeCE0TuBdzivXnzzw9lJ4BSN-kRo" }
+      ],
+      shortList: [
+        { stock: "南亞科", id: "1CQ1bRaq7kTIjQVnxv3vhCbqzZMoE1SYu" },
+        { stock: "鴻海",   id: "1UXkhj-4pANoEVfLYQltwSRWNaP_2a22e" },
+        { stock: "致茂",   id: "1w_mN7pTjJwQkZxskzRUjN6p44NfL0xgb" },
+        { stock: "創意",   id: "12QL3DURC7NLlEuzGQb_GgaUse4cxqqlV" },
+        { stock: "健策",   id: "1UGX40ZZXYd-ngoXft2a5N3D5BTb8dayb" }
+      ]
+    };
 
-        // 切換到圖表頁時觸發 resize，確保 ApexCharts 寬度正確
-        if (targetId === "page-strong" || targetId === "page-weak") {
-          setTimeout(() => window.dispatchEvent(new Event("resize")), 80);
-        }
-      });
-    });
+    var swChartInstances = [];
+    var signalChartInstances = [];
 
-    // 燈箱事件
-    const lightbox = document.getElementById("lightbox");
-    const lightboxImg = document.getElementById("lightbox-img");
-    document.getElementById("lightbox-close").addEventListener("click", () => lightbox.classList.remove("show"));
-    lightbox.addEventListener("click", (e) => {
-      if (e.target === lightbox) lightbox.classList.remove("show");
-    });
-
-    function openLightbox(src) {
-      if (!src) return;
-      lightboxImg.src = src;
-      lightbox.classList.add("show");
+    function getDriveFallbackUrls(fileId, width) {
+      var w = width || 1200;
+      return [
+        "https://lh3.googleusercontent.com/d/" + fileId,
+        "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w" + w,
+        "https://drive.google.com/uc?export=view&id=" + fileId
+      ];
     }
 
-    // 通用表格渲染函式
-    function renderTable(containerId, tableData) {
-      const container = document.getElementById(containerId);
-      if (!tableData || !tableData.headers || tableData.headers.length === 0) {
-        container.innerHTML = `<div class="loading-box">目前無資料</div>`;
+    function attachDriveImageWithFallback(imgEl, fileId, width, onAllFailed) {
+      var urls = getDriveFallbackUrls(fileId, width);
+      var idx = 0;
+      imgEl.referrerPolicy = "no-referrer";
+      imgEl.src = urls[0];
+
+      imgEl.onerror = function() {
+        idx++;
+        if (idx < urls.length) {
+          imgEl.src = urls[idx];
+        } else {
+          imgEl.onerror = null;
+          if (typeof onAllFailed === "function") onAllFailed();
+        }
+      };
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function switchTab(targetId, btnEl) {
+      var pages = document.querySelectorAll('main .page');
+      for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+      var buttons = document.querySelectorAll('#main-nav .tab-btn');
+      for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove('active');
+      var targetPage = document.getElementById(targetId);
+      if (targetPage) targetPage.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+      window.scrollTo(0, 0);
+
+      if (targetId === 'page-week-strong' || targetId === 'page-week-weak' || targetId === 'page-signal-kline') {
+        setTimeout(function() {
+          window.dispatchEvent(new Event('resize'));
+        }, 60);
+      }
+    }
+
+    function switchGalleryTab(type) {
+      var btnLong = document.getElementById('btn-show-long');
+      var btnShort = document.getElementById('btn-show-short');
+      var colLong = document.getElementById('long-col');
+      var colShort = document.getElementById('short-col');
+
+      if (type === 'long') {
+        btnLong.className = 'active-long';
+        btnShort.className = '';
+        colLong.style.display = 'flex';
+        colShort.style.display = 'none';
+      } else {
+        btnShort.className = 'active-short';
+        btnLong.className = '';
+        colShort.style.display = 'flex';
+        colLong.style.display = 'none';
+      }
+    }
+
+    function openLightbox(srcUrl, caption) {
+      if (!srcUrl) return;
+      var lbImg = document.getElementById('lightbox-img');
+      lbImg.referrerPolicy = "no-referrer";
+      lbImg.src = srcUrl;
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    function openHeaderBadge() {
+      var badgeImg = document.getElementById('header-badge-img');
+      openLightbox(badgeImg.src, BADGE_TEXT);
+    }
+
+    function initStaticImages() {
+      attachDriveImageWithFallback(document.getElementById('header-badge-img'), BADGE_FILE_ID, 400);
+      attachDriveImageWithFallback(document.getElementById('intro-main-img'), INTRO_FILE_ID, 1200);
+    }
+
+    function renderGalleryCards(list, container, typeClass) {
+      container.innerHTML = '';
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div class="loading">尚無範例圖片</div>';
         return;
       }
 
-      let html = `<div class="table-wrap"><table><thead><tr>`;
-      tableData.headers.forEach(h => {
-        html += `<th>${escapeHtml(h)}</th>`;
-      });
-      html += `</tr></thead><tbody>`;
+      list.forEach(function(item) {
+        var card = document.createElement('div');
+        card.className = 'gallery-item ' + typeClass;
 
-      tableData.rows.forEach((row, rIdx) => {
-        const bgRow = (tableData.backgrounds && tableData.backgrounds[rIdx]) || [];
-        html += `<tr>`;
-        row.forEach((cell, cIdx) => {
-          const bg = bgRow[cIdx] && bgRow[cIdx] !== "#ffffff" ? ` style="background:${bgRow[cIdx]};"` : "";
-          html += `<td${bg}>${escapeHtml(cell)}</td>`;
+        var img = document.createElement('img');
+        img.alt = item.stock;
+        img.loading = "lazy";
+
+        var desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = item.stock;
+
+        attachDriveImageWithFallback(img, item.id, 1000, function() {
+          var errDiv = document.createElement('div');
+          errDiv.className = 'img-error';
+          errDiv.textContent = '圖片載入失敗：' + item.stock;
+          if (img.parentNode) img.parentNode.replaceChild(errDiv, img);
         });
-        html += `</tr>`;
+
+        card.addEventListener('click', function() {
+          if (img.src) openLightbox(img.src, item.stock);
+        });
+
+        card.appendChild(img);
+        card.appendChild(desc);
+        container.appendChild(card);
+      });
+    }
+
+    function initGallery() {
+      document.getElementById('count-long').textContent = GALLERY_DATA.longList.length;
+      document.getElementById('count-short').textContent = GALLERY_DATA.shortList.length;
+      renderGalleryCards(GALLERY_DATA.longList, document.getElementById('long-col'), 'long');
+      renderGalleryCards(GALLERY_DATA.shortList, document.getElementById('short-col'), 'short');
+    }
+
+    function renderGenericTable(containerId, tableData) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+      if (!tableData || !tableData.headers || tableData.headers.length === 0) {
+        container.innerHTML = '<div class="loading">尚無資料</div>';
+        return;
+      }
+
+      var html = '<div class="table-wrap"><table><thead><tr>';
+      tableData.headers.forEach(function(h) {
+        html += '<th>' + escapeHtml(h) + '</th>';
+      });
+      html += '</tr></thead><tbody>';
+
+      (tableData.rows || []).forEach(function(row, rIdx) {
+        var bgRow = (tableData.backgrounds && tableData.backgrounds[rIdx]) || [];
+        html += '<tr>';
+        row.forEach(function(cell, cIdx) {
+          var bg = bgRow[cIdx] && bgRow[cIdx] !== '#ffffff' ? ' style="background:' + bgRow[cIdx] + ';"' : '';
+          html += '<td' + bg + '>' + escapeHtml(cell) + '</td>';
+        });
+        html += '</tr>';
       });
 
-      html += `</tbody></table></div>`;
+      html += '</tbody></table></div>';
       container.innerHTML = html;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function clearCharts(list) {
+      while (list.length > 0) {
+        var inst = list.pop();
+        try { inst.destroy(); } catch (e) {}
+      }
     }
 
-    // K 線圖渲染函式
-    function renderKLineCharts(containerId, chartList) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = "";
+    function renderKLineGroup(containerId, chartList, storeArr) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
 
       if (!Array.isArray(chartList) || chartList.length === 0) {
-        container.innerHTML = `<div class="loading-box">無 K 線資料</div>`;
+        container.innerHTML = '<div class="loading">無 K 線資料</div>';
         return;
       }
 
-      chartList.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "chart-card";
-        const title = `${item.stockCode || ""} ${item.stockName || ""}`.trim() || "未命名股票";
-        const chartDivId = `${containerId}-chart-${idx}`;
+      chartList.forEach(function(item, idx) {
+        var card = document.createElement('div');
+        card.className = 'kline-card';
+        var titleText = ((item.stockCode || '') + ' ' + (item.stockName || '')).trim() || '未命名股票';
+        var chartId = containerId + '-c-' + idx;
 
         if (item.error || !item.candles || item.candles.length === 0) {
-          card.innerHTML = `
-            <div class="chart-card-header">${escapeHtml(title)}</div>
-            <div class="loading-box" style="padding:20px;">${escapeHtml(item.error || "查無 K 線資料")}</div>
-          `;
+          card.innerHTML =
+            '<div class="kline-card-title"><span>' + escapeHtml(titleText) + '</span></div>' +
+            '<div class="loading">' + escapeHtml(item.error || '查無 K 線資料') + '</div>';
           container.appendChild(card);
           return;
         }
 
-        card.innerHTML = `
-          <div class="chart-card-header">${escapeHtml(title)} <span style="font-size:11px;color:#6b7280;font-weight:400;">(${escapeHtml(item.symbol)})</span></div>
-          <div id="${chartDivId}"></div>
-        `;
+        card.innerHTML =
+          '<div class="kline-card-title"><span>' + escapeHtml(titleText) + '</span>' +
+          '<span class="sub">' + escapeHtml(item.symbol || '') + '</span></div>' +
+          '<div id="' + chartId + '"></div>';
         container.appendChild(card);
 
-        const options = {
+        // 整理紅綠三角形標記
+        var pointAnnotations = [];
+        if (Array.isArray(item.signals)) {
+          item.signals.forEach(function(sig) {
+            if (sig.type === 'buy') {
+              pointAnnotations.push({
+                x: sig.x,
+                y: sig.y,
+                marker: { size: 0 },
+                label: {
+                  borderColor: 'transparent',
+                  offsetY: 22,
+                  style: {
+                    color: '#dc2626',
+                    background: 'transparent',
+                    fontSize: '22px',
+                    fontWeight: 900
+                  },
+                  text: '▲'
+                }
+              });
+            } else if (sig.type === 'sell') {
+              pointAnnotations.push({
+                x: sig.x,
+                y: sig.y,
+                marker: { size: 0 },
+                label: {
+                  borderColor: 'transparent',
+                  offsetY: -8,
+                  style: {
+                    color: '#16a34a',
+                    background: 'transparent',
+                    fontSize: '22px',
+                    fontWeight: 900
+                  },
+                  text: '▼'
+                }
+              });
+            }
+          });
+        }
+
+        var options = {
           series: [{
-            name: title,
+            name: titleText,
             data: item.candles.slice(-20)
           }],
           chart: {
-            type: "candlestick",
-            height: 220,
+            type: 'candlestick',
+            height: 240,
             toolbar: { show: false },
             animations: { enabled: false }
           },
+          annotations: {
+            points: pointAnnotations
+          },
           plotOptions: {
             candlestick: {
-              colors: {
-                upward: "#ef4444",
-                downward: "#16a34a"
-              }
+              colors: { upward: '#ef4444', downward: '#16a34a' }
             }
           },
           xaxis: {
-            type: "category",
-            labels: {
-              rotate: -45,
-              style: { fontSize: "10px" }
-            }
+            type: 'category',
+            labels: { rotate: -45, style: { fontSize: '10px' } }
           },
           yaxis: {
             tooltip: { enabled: true },
             labels: {
-              style: { fontSize: "10px" },
-              formatter: (val) => Number(val).toFixed(1)
+              style: { fontSize: '10px' },
+              formatter: function(val) { return Number(val).toFixed(1); }
             }
-          },
-          grid: {
-            borderColor: "#f1f5f9"
           }
         };
 
-        const chart = new ApexCharts(document.getElementById(chartDivId), options);
+        var chart = new ApexCharts(document.getElementById(chartId), options);
         chart.render();
-        chartInstances[chartDivId] = chart;
+        storeArr.push(chart);
       });
     }
 
-    // 圖例渲染函式
-    function renderGallery(containerId, list) {
-      const container = document.getElementById(containerId);
-      if (!Array.isArray(list) || list.length === 0) {
-        container.innerHTML = `<div class="loading-box">無圖例資料</div>`;
-        return;
-      }
-
-      container.innerHTML = "";
-      list.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "gallery-item";
-        if (item.dataUrl) {
-          div.innerHTML = `
-            <img src="${item.dataUrl}" alt="${escapeHtml(item.stock)}" loading="lazy" />
-            <div class="gallery-label">${escapeHtml(item.stock)}</div>
-          `;
-          div.addEventListener("click", () => openLightbox(item.dataUrl));
-        } else {
-          div.innerHTML = `
-            <div class="loading-box" style="padding:30px 10px;">圖片載入失敗</div>
-            <div class="gallery-label">${escapeHtml(item.stock)}</div>
-          `;
-        }
-        container.appendChild(div);
-      });
+    // 1. 載入 Sheet7 多空訊號回顧 (?action=webApp)
+    function loadWebAppData() {
+      fetch(GAS_API_URL + '?action=webApp')
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.error) throw new Error(data.error);
+          document.getElementById('sheet2-date-display').textContent = '資料日期：' + (data.sheet2Date || '未知');
+          document.getElementById('s7-long-count').textContent = ((data.sheet7Long && data.sheet7Long.rows) ? data.sheet7Long.rows.length : 0) + ' 筆';
+          document.getElementById('s7-short-count').textContent = ((data.sheet7Short && data.sheet7Short.rows) ? data.sheet7Short.rows.length : 0) + ' 筆';
+          renderGenericTable('container-s7-long', data.sheet7Long);
+          renderGenericTable('container-s7-short', data.sheet7Short);
+        })
+        .catch(function(err) {
+          var msg = '<div class="loading" style="color:#b91c1c;">載入失敗：' + escapeHtml(err.message) + '</div>';
+          document.getElementById('container-s7-long').innerHTML = msg;
+          document.getElementById('container-s7-short').innerHTML = msg;
+          document.getElementById('sheet2-date-display').textContent = '資料日期：讀取失敗';
+        });
     }
 
-    // 1. 載入 Sheet7 多空訊號與資料日期 (?action=webApp)
-    async function loadWebAppData() {
-      try {
-        const res = await fetch(`${GAS_API_URL}?action=webApp`);
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        const dateStr = data.sheet2Date || "未知";
-        document.getElementById("header-date").textContent = dateStr;
-        document.getElementById("sheet2-date-label").textContent = `資料日期：${dateStr}`;
-
-        renderTable("sheet7-long-area", data.sheet7Long);
-        renderTable("sheet7-short-area", data.sheet7Short);
-      } catch (err) {
-        const msg = `<div class="error-msg">載入訊號資料失敗：${escapeHtml(err.message)}</div>`;
-        document.getElementById("sheet7-long-area").innerHTML = msg;
-        document.getElementById("sheet7-short-area").innerHTML = msg;
-        document.getElementById("header-date").textContent = "載入失敗";
-      }
+    // 2. 載入強弱勢股表格與 K 線 (?action=week)
+    function loadWeekStrongWeak() {
+      clearCharts(swChartInstances);
+      fetch(GAS_API_URL + '?action=week')
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.error) throw new Error(data.error);
+          document.getElementById('sw-strong-count').textContent = ((data.strongTable && data.strongTable.rows) ? data.strongTable.rows.length : 0) + ' 筆';
+          document.getElementById('sw-weak-count').textContent = ((data.weakTable && data.weakTable.rows) ? data.weakTable.rows.length : 0) + ' 筆';
+          renderGenericTable('container-sw-strong-table', data.strongTable);
+          renderGenericTable('container-sw-weak-table', data.weakTable);
+          renderKLineGroup('container-sw-strong-charts', data.strongCharts, swChartInstances);
+          renderKLineGroup('container-sw-weak-charts', data.weakCharts, swChartInstances);
+        })
+        .catch(function(err) {
+          var msg = '<div class="loading" style="color:#b91c1c;">載入失敗：' + escapeHtml(err.message) + '</div>';
+          document.getElementById('container-sw-strong-table').innerHTML = msg;
+          document.getElementById('container-sw-weak-table').innerHTML = msg;
+          document.getElementById('container-sw-strong-charts').innerHTML = '';
+          document.getElementById('container-sw-weak-charts').innerHTML = '';
+        });
     }
 
-    // 2. 載入 week 強弱勢股表格與 K 線 (?action=week)
-    async function loadWeekData() {
-      try {
-        const res = await fetch(`${GAS_API_URL}?action=week`);
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        renderTable("strong-table-area", data.strongTable);
-        renderTable("weak-table-area", data.weakTable);
-        renderKLineCharts("strong-charts", data.strongCharts);
-        renderKLineCharts("weak-charts", data.weakCharts);
-      } catch (err) {
-        const msg = `<div class="error-msg">載入強弱勢股資料失敗：${escapeHtml(err.message)}</div>`;
-        document.getElementById("strong-table-area").innerHTML = msg;
-        document.getElementById("weak-table-area").innerHTML = msg;
-      }
+    // 3. 載入第 5 頁買賣訊號 K 線 (?action=signalKLine)
+    function loadSignalKLine() {
+      clearCharts(signalChartInstances);
+      var container = document.getElementById('container-signal-kline-charts');
+      container.innerHTML = '<div class="loading">正在讀取訊號 K 線圖...</div>';
+      fetch(GAS_API_URL + '?action=signalKLine')
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.error) throw new Error(data.error);
+          var list = Array.isArray(data) ? data : (data.charts || []);
+          renderKLineGroup('container-signal-kline-charts', list, signalChartInstances);
+        })
+        .catch(function(err) {
+          container.innerHTML = '<div class="loading" style="color:#b91c1c;">載入失敗：' + escapeHtml(err.message) + '</div>';
+        });
     }
 
-    // 3. 載入 Google Drive 圖片 (?action=images)
-    async function loadImages() {
-      try {
-        const res = await fetch(`${GAS_API_URL}?action=images`);
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-
-        if (data.headerBadge) {
-          const badge = document.getElementById("header-badge");
-          badge.src = data.headerBadge;
-          badge.style.display = "block";
-        }
-        if (data.introImage) {
-          const intro = document.getElementById("intro-image");
-          intro.src = data.introImage;
-          intro.style.display = "block";
-        }
-        if (data.gallery) {
-          renderGallery("gallery-long", data.gallery.longImages);
-          renderGallery("gallery-short", data.gallery.shortImages);
-        }
-      } catch (err) {
-        const msg = `<div class="error-msg">載入圖片失敗：${escapeHtml(err.message)}</div>`;
-        document.getElementById("gallery-long").innerHTML = msg;
-        document.getElementById("gallery-short").innerHTML = msg;
-      }
-    }
-
-    // 頁面啟動
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener('DOMContentLoaded', function() {
+      initStaticImages();
+      initGallery();
       loadWebAppData();
-      loadWeekData();
-      loadImages();
+      loadWeekStrongWeak();
+      loadSignalKLine();
     });
   </script>
 </body>
