@@ -25,6 +25,13 @@
       --nav-height: 64px;
     }
 
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
@@ -60,7 +67,7 @@
       height: 36px;
       border-radius: 8px;
       object-fit: cover;
-      background: rgba(255,255,255,0.15);
+      background: rgba(255, 255, 255, 0.15);
       display: none;
       flex-shrink: 0;
     }
@@ -164,7 +171,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 320px;
+      min-width: 300px;
     }
 
     th, td {
@@ -191,12 +198,6 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-    }
-
-    @media (max-width: 768px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
     }
 
     /* K線圖卡片網格 */
@@ -263,7 +264,7 @@
 
     .gallery-item:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     }
 
     .gallery-item img {
@@ -300,7 +301,7 @@
       max-width: 95%;
       max-height: 88vh;
       border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
     #lightbox-close {
       position: absolute;
@@ -362,6 +363,46 @@
       padding: 12px;
       border-radius: 8px;
       font-size: 13px;
+    }
+
+    /* 手機版專屬放大調整 */
+    @media (max-width: 768px) {
+      body {
+        font-size: 15px;
+      }
+
+      main {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      .card-title {
+        font-size: 18px;
+      }
+
+      table {
+        font-size: 14px;
+      }
+
+      th, td {
+        padding: 10px 8px;
+      }
+
+      .grid-2,
+      .charts-grid,
+      .gallery-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .nav-btn {
+        font-size: 12px;
+      }
+      .nav-btn .icon {
+        font-size: 20px;
+      }
     }
   </style>
 </head>
@@ -463,11 +504,11 @@
     </button>
     <button class="nav-btn" data-target="page-strong">
       <span class="icon">🔥</span>
-      <span>強勢股</span>
+      <span>強勢</span>
     </button>
     <button class="nav-btn" data-target="page-weak">
       <span class="icon">❄️</span>
-      <span>弱勢股</span>
+      <span>弱勢</span>
     </button>
     <button class="nav-btn" data-target="page-signals">
       <span class="icon">🎯</span>
@@ -492,9 +533,7 @@
     // =========================================================================
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycby-3CZsOI3jH9STPHc3eZd4XU8HBpG5cZEqDXKb7oMBwJrZNAS3F_9A3X1XMNCpZaVBhA/exec";
 
-    // 全域狀態管理
     const chartInstances = {};
-    let weekChartsRendered = false;
 
     // 頁籤切換邏輯
     document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -597,7 +636,7 @@
         const options = {
           series: [{
             name: title,
-            data: item.candles.slice(-20) // 取近 20 日
+            data: item.candles.slice(-20)
           }],
           chart: {
             type: "candlestick",
@@ -608,8 +647,8 @@
           plotOptions: {
             candlestick: {
               colors: {
-                upward: "#ef4444",   // 台股紅漲
-                downward: "#16a34a"  // 台股綠跌
+                upward: "#ef4444",
+                downward: "#16a34a"
               }
             }
           },
@@ -698,7 +737,6 @@
         renderTable("weak-table-area", data.weakTable);
         renderKLineCharts("strong-charts", data.strongCharts);
         renderKLineCharts("weak-charts", data.weakCharts);
-        weekChartsRendered = true;
       } catch (err) {
         const msg = `<div class="error-msg">載入強弱勢股資料失敗：${escapeHtml(err.message)}</div>`;
         document.getElementById("strong-table-area").innerHTML = msg;
@@ -734,7 +772,7 @@
       }
     }
 
-    // 頁面啟動：非同步平行抓取三組 API，讓表格先出來，大圖片慢慢載入不卡頓
+    // 頁面啟動
     window.addEventListener("DOMContentLoaded", () => {
       loadWebAppData();
       loadWeekData();
